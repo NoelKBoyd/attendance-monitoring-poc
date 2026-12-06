@@ -18,21 +18,48 @@ public class TeachingSession
 
     private TeachingSession() { } // for Entity Framework Core
 
-    public SessionState StateAt(DateTime now)
+    public TeachingSession(long occurrenceId, long roomId, SessionType sessionType, DateTime startsAt, DateTime endsAt)
     {
-        // TODO (Noel): work out Upcoming, InProgress, FinalisationPending or Finalised from the times
-        throw new NotImplementedException();
+        if (endsAt <= startsAt)
+        {
+            throw new ArgumentException("Session end time must be after start time.", nameof(endsAt));
+        }
+        OccurrenceId = occurrenceId;
+        RoomId = roomId;
+        SessionType = sessionType;
+        StartsAt = startsAt;
+        EndsAt = endsAt;
     }
 
-    public bool IsOpenForRegistration(DateTime now)
+    public SessionState StateAt(DateTime now)
     {
-        // TODO (Noel)
-        throw new NotImplementedException();
+        if (FinalisedAt != null)
+        {
+            return SessionState.Finalised;
+        }
+        if (now < StartsAt)
+        {
+            return SessionState.Upcoming;
+        }
+        if (now < EndsAt)
+        {
+            return SessionState.InProgress;
+        }
+        return SessionState.FinalisationPending;
     }
+
+    public bool IsOpenForRegistration(DateTime now) => StateAt(now) == SessionState.InProgress;
 
     public void MarkFinalised(DateTime at)
     {
-        // TODO (Noel)
-        throw new NotImplementedException();
+        if (FinalisedAt != null)
+        {
+            throw new InvalidOperationException("Session is already finalised.");
+        }
+        if (at < EndsAt)
+        {
+            throw new InvalidOperationException("Cannot finalise session before it has ended.");
+        }
+        FinalisedAt = at;
     }
 }

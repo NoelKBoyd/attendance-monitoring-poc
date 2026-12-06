@@ -13,11 +13,10 @@ public class RegistrationAttempt
 
     private RegistrationAttempt() { } // for Entity Framework Core
 
-    // The sequence diagram shows «create» RegistrationAttempt(attemptNo, outcome, distanceMetres, now).
     // recordId is added here because the attempt must know which record it belongs to.
     public RegistrationAttempt(long recordId, short attemptNo, VerificationOutcome outcome, short? distanceMetres, DateTime attemptedAt)
     {
-        if attemptNo != 1 && attemptNo != 2
+        if (attemptNo != 1 && attemptNo != 2)
         {
             throw new ArgumentOutOfRangeException(nameof(attemptNo), "Attempt number must be 1 or 2.");
         }
