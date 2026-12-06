@@ -17,7 +17,10 @@ public class RegistrationAttempt
     // recordId is added here because the attempt must know which record it belongs to.
     public RegistrationAttempt(long recordId, short attemptNo, VerificationOutcome outcome, short? distanceMetres, DateTime attemptedAt)
     {
-        // TODO (Claude): review
+        if attemptNo != 1 && attemptNo != 2
+        {
+            throw new ArgumentOutOfRangeException(nameof(attemptNo), "Attempt number must be 1 or 2.");
+        }
         RecordId = recordId;
         AttemptNo = attemptNo;
         Outcome = outcome;
