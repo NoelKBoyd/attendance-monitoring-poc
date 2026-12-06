@@ -1,4 +1,6 @@
 using Attendance.Domain.Entities;
+using Attendance.Infrastructure.Persistence.Configurations;
+using Attendance.Infrastructure.Persistence.Rows;
 using Microsoft.EntityFrameworkCore;
 
 namespace Attendance.Infrastructure.Persistence;
@@ -17,11 +19,21 @@ public class AttendanceDbContext : DbContext
     public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
     public DbSet<RegistrationAttempt> RegistrationAttempts => Set<RegistrationAttempt>();
     public DbSet<AttendanceHistoryEntry> AttendanceHistory => Set<AttendanceHistoryEntry>();
+    public DbSet<Enrolment> Enrolments => Set<Enrolment>();
+    public DbSet<SessionTutor> SessionTutors => Set<SessionTutor>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // TODO: map table and column names to the schema (snake_case), keys, the many-to-many
-        // links (tutors, enrolled on) and the seeded lookup tables. Next skeleton step.
-        base.OnModelCreating(modelBuilder);
+        // Lookup tables first, because the other tables point at them.
+        LookupTables.Configure(modelBuilder);
+
+        // Picks up every IEntityTypeConfiguration class in the Configurations folder.
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AttendanceDbContext).Assembly);
+
+        // No cascading deletes anywhere. Deleting a record must never silently delete its history (NFR08).
+        foreach (var foreignKey in modelBuilder.Model.GetEntityTypes().SelectMany(entity => entity.GetForeignKeys()))
+        {
+            foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
+        }
     }
 }
