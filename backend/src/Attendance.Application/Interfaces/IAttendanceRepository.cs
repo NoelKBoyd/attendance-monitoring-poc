@@ -1,0 +1,19 @@
+using Attendance.Domain.Entities;
+
+namespace Attendance.Application.Interfaces;
+
+// Reads are synchronous. Only SaveChangesAsync is asynchronous (matches the class diagram).
+public interface IAttendanceRepository
+{
+    AttendanceRecord? GetById(long recordId);
+    AttendanceRecord? GetByStudentAndSession(long studentUserId, long sessionId);
+    IReadOnlyList<AttendanceRecord> GetByStudentAndOccurrence(long studentUserId, long occurrenceId);
+    IReadOnlyList<AttendanceRecord> GetNotRecordedForSession(long sessionId);
+    IReadOnlyList<long> GetEnrolledStudentIds(long occurrenceId);
+    void AddRecords(IReadOnlyList<AttendanceRecord> records);
+    IReadOnlyList<RegistrationAttempt> GetAttempts(long recordId);
+    void AddAttempt(RegistrationAttempt attempt);
+    IReadOnlyList<AttendanceHistoryEntry> GetHistory(long recordId);
+    void AddHistory(AttendanceHistoryEntry entry);
+    Task SaveChangesAsync();
+}
