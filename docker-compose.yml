@@ -1,0 +1,16 @@
+# Local PostgreSQL for the proof of concept. Start with: docker compose up -d
+# Development-only credentials. Do not reuse them anywhere real.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: attendance
+      POSTGRES_USER: attendance
+      POSTGRES_PASSWORD: attendance_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
