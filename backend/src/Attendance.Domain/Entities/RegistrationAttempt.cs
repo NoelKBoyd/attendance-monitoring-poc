@@ -17,7 +17,11 @@ public class RegistrationAttempt
     // recordId is added here because the attempt must know which record it belongs to.
     public RegistrationAttempt(long recordId, short attemptNo, VerificationOutcome outcome, short? distanceMetres, DateTime attemptedAt)
     {
-        // TODO (Noel): set the properties
-        throw new NotImplementedException();
+        // TODO (Claude): review
+        RecordId = recordId;
+        AttemptNo = attemptNo;
+        Outcome = outcome;
+        DistanceMetres = distanceMetres;
+        AttemptedAt = attemptedAt;
     }
 }

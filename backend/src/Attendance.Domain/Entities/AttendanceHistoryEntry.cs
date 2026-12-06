@@ -20,20 +20,40 @@ public class AttendanceHistoryEntry
     // Factory Method pattern
     public static AttendanceHistoryEntry ForCreation(long recordId, AttendanceStatus newStatus, DateTime at)
     {
-        // TODO (Noel)
-        throw new NotImplementedException();
+        return new()
+        {
+            RecordId = recordId,
+            ChangeType = ChangeType.Creation,
+            NewStatus = newStatus,
+            ChangedAt = at
+        };
     }
 
     public static AttendanceHistoryEntry ForOverride(long recordId, AttendanceStatus previousStatus, AttendanceStatus newStatus,
         CorrectionReason reason, string? explanation, long byUserId, DateTime at)
     {
-        // TODO (Noel)
-        throw new NotImplementedException();
+        return new()
+        {
+            RecordId = recordId,
+            ChangeType = ChangeType.Override,
+            PreviousStatus = previousStatus,
+            NewStatus = newStatus,
+            Reason = reason,
+            Explanation = explanation,
+            ChangedByUserId = byUserId,
+            ChangedAt = at
+        };
     }
 
     public static AttendanceHistoryEntry ForAutoAbsence(long recordId, AttendanceStatus previousStatus, DateTime at)
     {
-        // TODO (Noel)
-        throw new NotImplementedException();
+        return new()
+        {
+            RecordId = recordId,
+            ChangeType = ChangeType.AutoAbsence,
+            PreviousStatus = previousStatus,
+            NewStatus = AttendanceStatus.Absent,
+            ChangedAt = at
+        };
     }
 }
