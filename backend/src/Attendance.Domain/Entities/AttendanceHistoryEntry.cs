@@ -18,14 +18,15 @@ public class AttendanceHistoryEntry
     private AttendanceHistoryEntry() { } // for Entity Framework Core and the factories
 
     // Factory Method pattern
-    public static AttendanceHistoryEntry ForCreation(long recordId, AttendanceStatus newStatus, DateTime at)
+    public static AttendanceHistoryEntry ForCreation(long recordId, AttendanceStatus newStatus, long byUserId, DateTime at)
     {
         return new()
         {
             RecordId = recordId,
             ChangeType = ChangeType.Creation,
             NewStatus = newStatus,
-            ChangedAt = at
+            ChangedAt = at,
+            ChangedByUserId = byUserId
         };
     }
 
