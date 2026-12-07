@@ -1,6 +1,7 @@
 using Attendance.Domain.Entities;
 using Attendance.Infrastructure.Persistence.Configurations;
 using Attendance.Infrastructure.Persistence.Rows;
+using Attendance.Infrastructure.Persistence.Seed;
 using Microsoft.EntityFrameworkCore;
 
 namespace Attendance.Infrastructure.Persistence;
@@ -29,6 +30,9 @@ public class AttendanceDbContext : DbContext
 
         // Picks up every IEntityTypeConfiguration class in the Configurations folder.
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AttendanceDbContext).Assembly);
+
+        // Demo users, module, room, sessions and records for running the proof of concept
+        DemoSeedData.Apply(modelBuilder);
 
         // No cascading deletes anywhere. Deleting a record must never silently delete its history (NFR08).
         foreach (var foreignKey in modelBuilder.Model.GetEntityTypes().SelectMany(entity => entity.GetForeignKeys()))
