@@ -1,3 +1,5 @@
+using Attendance.Domain.Common;
+
 namespace Attendance.Domain.Entities;
 
 public class AppUser
@@ -22,13 +24,9 @@ public class AppUser
         {
             throw new ArgumentException("Password hash is required.", nameof(passwordHash));
         }
-        if (createdAt.Kind != DateTimeKind.Utc)
-        {
-            throw new ArgumentException("CreatedAt must be a UTC time.", nameof(createdAt));
-        }
         UniversityId = universityId;
         DisplayName = displayName;
         PasswordHash = passwordHash;
-        CreatedAt = createdAt;
+        CreatedAt = UtcGuard.EnsureUtc(createdAt, nameof(createdAt));
     }
 }
