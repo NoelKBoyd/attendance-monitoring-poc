@@ -17,4 +17,8 @@ public class FakeUserRepository : IUserRepository
 
     public bool IsEnrolled(long userId, long occurrenceId) => throw new NotImplementedException();
     public bool IsSessionTutor(long userId, long sessionId) => throw new NotImplementedException();
+
+    // Tests fill this to stand in for the student's enrolments.
+    public List<ModuleOccurrence> EnrolledOccurrences { get; } = new();
+    public IReadOnlyList<ModuleOccurrence> GetEnrolledOccurrences(long userId) => EnrolledOccurrences;
 }
