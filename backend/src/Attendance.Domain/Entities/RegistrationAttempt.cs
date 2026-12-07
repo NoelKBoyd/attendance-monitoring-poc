@@ -1,3 +1,4 @@
+using Attendance.Domain.Common;
 using Attendance.Domain.Enums;
 
 namespace Attendance.Domain.Entities;
@@ -24,6 +25,6 @@ public class RegistrationAttempt
         AttemptNo = attemptNo;
         Outcome = outcome;
         DistanceMetres = distanceMetres;
-        AttemptedAt = attemptedAt;
+        AttemptedAt = UtcGuard.EnsureUtc(attemptedAt, nameof(attemptedAt));
     }
 }

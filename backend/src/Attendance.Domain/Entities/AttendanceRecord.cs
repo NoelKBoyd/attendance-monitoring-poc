@@ -1,3 +1,4 @@
+using Attendance.Domain.Common;
 using Attendance.Domain.Enums;
 
 namespace Attendance.Domain.Entities;
@@ -19,6 +20,7 @@ public class AttendanceRecord
 
     public AttendanceRecord(long studentUserId, long sessionId, DateTime createdAt)
     {
+        UtcGuard.EnsureUtc(createdAt, nameof(createdAt));
         StudentUserId = studentUserId;
         SessionId = sessionId;
         Status = AttendanceStatus.NotRecorded; // BR16: all new records are NotRecorded, regardless of the source.
@@ -31,7 +33,7 @@ public class AttendanceRecord
     //   BR17: a valid registration records Present.
     public AttendanceHistoryEntry ApplyRegistration(VerificationOutcome outcome, DateTime at)
     {
-        // TODO (Noel)
+        UtcGuard.EnsureUtc(at, nameof(at));
         if (outcome != VerificationOutcome.InsideRadius)
         {
             throw new ArgumentException($"Cannot register attendance with outcome {outcome}.", nameof(outcome));
@@ -51,7 +53,11 @@ public class AttendanceRecord
     //   BR18: NotRecorded is never an override target. Other requires an explanation.
     public AttendanceHistoryEntry ApplyOverride(AttendanceStatus newStatus, CorrectionReason reason, string? explanation, long byUserId, DateTime at)
     {
-        // TODO (Noel)
+        UtcGuard.EnsureUtc(at, nameof(at));
+        if (newStatus == Status)
+        {
+            throw new InvalidOperationException($"Cannot override to the same status {newStatus}.");
+        }
         if (newStatus == AttendanceStatus.NotRecorded)
         {
             throw new ArgumentException($"Cannot override to {newStatus}.", nameof(newStatus));
@@ -70,7 +76,7 @@ public class AttendanceRecord
 
     public AttendanceHistoryEntry FinaliseAsAbsent(DateTime at)
     {
-        // TODO (Noel)
+        UtcGuard.EnsureUtc(at, nameof(at));
         if (Status != AttendanceStatus.NotRecorded)
         {
             throw new InvalidOperationException($"Cannot finalise as absent when status is {Status}.");
