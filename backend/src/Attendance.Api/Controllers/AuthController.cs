@@ -1,5 +1,7 @@
 using Attendance.Application.Dtos;
+using Attendance.Application.Exceptions;
 using Attendance.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Attendance.Api.Controllers;
@@ -17,9 +19,17 @@ public class AuthController : ControllerBase
 
     // POST api/auth/login
     [HttpPost("login")]
-    public Task<ActionResult<AuthResult>> Login(LoginRequest request)
+    [AllowAnonymous] // nobody has a token before logging in
+    public async Task<ActionResult<AuthResult>> Login(LoginRequest request)
     {
-        // TODO (Noel)
-        throw new NotImplementedException();
+        try
+        {
+            var result = await _authenticationService.AuthenticateAsync(request);
+            return Ok(result);
+        }
+        catch (InvalidCredentialsException)
+        {
+            return Unauthorized();
+        }
     }
 }

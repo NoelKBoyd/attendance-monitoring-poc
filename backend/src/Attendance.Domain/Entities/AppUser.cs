@@ -1,3 +1,5 @@
+using Attendance.Domain.Common;
+
 namespace Attendance.Domain.Entities;
 
 public class AppUser
@@ -11,4 +13,20 @@ public class AppUser
     public List<Role> Roles { get; private set; } = new();
 
     private AppUser() { } // for Entity Framework Core
+
+    public AppUser(string universityId, string displayName, string passwordHash, DateTime createdAt)
+    {
+        if (string.IsNullOrWhiteSpace(universityId))
+        {
+            throw new ArgumentException("University id is required.", nameof(universityId));
+        }
+        if (string.IsNullOrWhiteSpace(passwordHash))
+        {
+            throw new ArgumentException("Password hash is required.", nameof(passwordHash));
+        }
+        UniversityId = universityId;
+        DisplayName = displayName;
+        PasswordHash = passwordHash;
+        CreatedAt = UtcGuard.EnsureUtc(createdAt, nameof(createdAt));
+    }
 }

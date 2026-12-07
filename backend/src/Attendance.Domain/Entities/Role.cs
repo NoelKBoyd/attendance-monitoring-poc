@@ -6,4 +6,13 @@ public class Role
     public string Name { get; private set; } = string.Empty; // unique
 
     private Role() { } // for Entity Framework Core
+
+    public Role(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            throw new ArgumentException("Role name is required.", nameof(name));
+        }
+        Name = name;
+    }
 }

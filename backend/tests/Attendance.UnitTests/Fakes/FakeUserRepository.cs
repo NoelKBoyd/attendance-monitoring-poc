@@ -1,0 +1,20 @@
+using Attendance.Application.Interfaces;
+using Attendance.Domain.Entities;
+
+namespace Attendance.UnitTests.Fakes;
+
+// In-memory stand-in for the user table. Tests set User and Roles.
+// Only the methods AuthenticateAsync uses are implemented; anything else fails loudly.
+public class FakeUserRepository : IUserRepository
+{
+    public AppUser? User { get; set; }
+    public List<Role> Roles { get; } = new();
+
+    public AppUser? FindByUniversityId(string universityId) =>
+        User is not null && User.UniversityId == universityId ? User : null;
+
+    public IReadOnlyList<Role> GetRoles(long userId) => Roles;
+
+    public bool IsEnrolled(long userId, long occurrenceId) => throw new NotImplementedException();
+    public bool IsSessionTutor(long userId, long sessionId) => throw new NotImplementedException();
+}
