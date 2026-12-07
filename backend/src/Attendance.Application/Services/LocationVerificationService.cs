@@ -1,7 +1,7 @@
 using Attendance.Application.Interfaces;
-using Attendance.Domain.Entities;
-using Attendance.Domain.Enums;
+using Attendance.Application.Verification;
 using Attendance.Domain.ValueObjects;
+using Attendance.Domain.Entities;
 
 namespace Attendance.Application.Services;
 
@@ -14,7 +14,7 @@ public class LocationVerificationService : ILocationVerificationService
         _strategy = strategy;
     }
 
-    public VerificationOutcome Verify(Coordinates position, Room room)
+    public VerificationResult Verify(Coordinates position, Room room)
     {
         // TODO (Noel)
         throw new NotImplementedException();
