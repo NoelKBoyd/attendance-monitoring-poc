@@ -29,6 +29,13 @@ public class AttendanceRecord
         UpdatedAt = createdAt;
     }
 
+    // Takes the TeachingSession itself, so record.Session is set without a database (used by the tests).
+    public AttendanceRecord(long studentUserId, TeachingSession session, DateTime createdAt)
+        : this(studentUserId, (session ?? throw new ArgumentNullException(nameof(session))).SessionId, createdAt)
+    {
+        Session = session;
+    }
+
     // Rules on the diagram:
     //   BR17: a valid registration records Present.
     public AttendanceHistoryEntry ApplyRegistration(VerificationOutcome outcome, DateTime at)

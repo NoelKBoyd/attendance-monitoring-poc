@@ -2,6 +2,7 @@ using Attendance.Application.Interfaces;
 using Attendance.Application.Services;
 using Attendance.Application.Verification;
 using Attendance.Infrastructure;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,7 +23,9 @@ builder.Services.AddInfrastructure(connectionString);
 // builder.Services.AddHostedService<SessionLifecycleWorker>();
 // TODO (Noel): authentication (token) and the SessionOwnershipHandler
 
-builder.Services.AddControllers();
+// Enums travel as names ("OutsideRadius"), not numbers, in both requests and responses.
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
