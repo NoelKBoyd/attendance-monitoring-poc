@@ -1,6 +1,8 @@
+using Attendance.Application.Exceptions;
 using Attendance.Application.Interfaces;
 using Attendance.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Attendance.Infrastructure.Persistence;
 
@@ -53,5 +55,17 @@ public class AttendanceRepository : IAttendanceRepository
         return _db.AttendanceHistory.Where(h => h.RecordId == recordId).OrderBy(h => h.ChangedAt).ToList();
     }
     public void AddHistory(AttendanceHistoryEntry entry) => _db.AttendanceHistory.Add(entry);
-    public Task SaveChangesAsync() => _db.SaveChangesAsync();
+    public async Task SaveChangesAsync()
+    {
+        try
+        {
+            await _db.SaveChangesAsync();
+        }
+        // Only a unique-index clash (e.g. two quick taps saving the same attempt) is a conflict;
+        // any other database error stays a 500.
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            throw new AttemptConflictException(ex);
+        }
+    }
 }

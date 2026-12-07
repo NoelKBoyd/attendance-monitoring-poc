@@ -1,9 +1,12 @@
 using Attendance.Application.Interfaces;
 using Attendance.Application.Services;
 using Attendance.Application.Verification;
-using Attendance.Api.ErrorHandling;
 using Attendance.Infrastructure;
 using System.Text.Json.Serialization;
+using System.Text;
+using Attendance.Infrastructure.Security;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,7 +21,25 @@ builder.Services.AddSingleton<IClock, SystemClock>();
 // Infrastructure layer: database context and repositories
 var connectionString = builder.Configuration.GetConnectionString("Attendance")
     ?? throw new InvalidOperationException("Connection string 'Attendance' is missing.");
-builder.Services.AddInfrastructure(connectionString);
+var jwtOptions = builder.Configuration.GetSection("Jwt").Get<JwtOptions>()
+    ?? throw new InvalidOperationException("Jwt settings are missing.");
+builder.Services.AddInfrastructure(connectionString, jwtOptions);
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;   // keep "sub" and "role" as they are in the token
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = jwtOptions.Issuer,
+            ValidAudience = jwtOptions.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SigningKey)),
+            NameClaimType = "name",
+            RoleClaimType = "role"          // makes [Authorize(Roles = "Student")] read the "role" claim
+        };
+    });
+builder.Services.AddAuthorization();
 
 // TODO (Noel): register SessionLifecycleWorker once ExecuteAsync is written:
 // builder.Services.AddHostedService<SessionLifecycleWorker>();
@@ -29,9 +50,9 @@ builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 builder.Services.AddOpenApi();
 
-// Exceptions to status codes: a unique-index clash becomes 409, anything else stays 500.
+// Unhandled exceptions become a 500 ProblemDetails response. Known failures
+// (bad credentials, duplicate attempt) are caught in the controllers.
 builder.Services.AddProblemDetails();
-builder.Services.AddExceptionHandler<UniqueViolationExceptionHandler>();
 
 var app = builder.Build();
 
@@ -43,7 +64,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
 app.UseAuthorization();
+
 app.MapControllers();
 
 app.Run();
