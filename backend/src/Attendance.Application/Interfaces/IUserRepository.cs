@@ -7,5 +7,7 @@ public interface IUserRepository
     AppUser? FindByUniversityId(string universityId);
     IReadOnlyList<Role> GetRoles(long userId);
     bool IsEnrolled(long userId, long occurrenceId);
+    // Enrolment is a user-to-occurrence link, so it belongs here next to IsEnrolled.
+    IReadOnlyList<ModuleOccurrence> GetEnrolledOccurrences(long userId);
     bool IsSessionTutor(long userId, long sessionId);
 }

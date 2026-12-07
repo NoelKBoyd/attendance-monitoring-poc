@@ -29,7 +29,12 @@ public class AttendanceRepository : IAttendanceRepository
     }
     public IReadOnlyList<AttendanceRecord> GetByStudentAndOccurrence(long studentUserId, long occurrenceId)
     {
-        throw new NotImplementedException();
+        return _db.AttendanceRecords
+            .Include(r => r.Session)
+            .ThenInclude(s => s.Room)
+            .Where(r => r.StudentUserId == studentUserId && r.Session.OccurrenceId == occurrenceId)
+            .OrderByDescending(r => r.Session.StartsAt)
+            .ToList();
     }
     public IReadOnlyList<AttendanceRecord> GetNotRecordedForSession(long sessionId)
     {
