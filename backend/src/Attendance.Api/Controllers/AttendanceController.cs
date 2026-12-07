@@ -1,9 +1,11 @@
 using Attendance.Api.Contracts;
 using Attendance.Application.Dtos;
+using Attendance.Application.Exceptions;
 using Attendance.Application.Interfaces;
 using Attendance.Domain.Entities;
 using Attendance.Domain.Enums;
 using Attendance.Domain.ValueObjects;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Attendance.Api.Controllers;
@@ -21,6 +23,7 @@ public class AttendanceController : ControllerBase
 
     // POST api/sessions/{sessionId}/attendance   (student registers)
     [HttpPost("sessions/{sessionId:long}/attendance")]
+    [Authorize(Roles = "Student")] // no token -> 401, wrong role -> 403 (Table 11), handled by the framework
     public async Task<ActionResult<RegistrationResult>> Register(long sessionId, RegisterAttendanceRequest request)
     {
         bool hasCoordinates = request.Latitude.HasValue && request.Longitude.HasValue;
@@ -43,9 +46,18 @@ public class AttendanceController : ControllerBase
             ? new Coordinates(lat, lon)
             : null;
 
-        var studentUserId = 1L; // TODO: from token
-        var result = await _attendanceService.RegisterAsync(studentUserId, sessionId, position, failure);
-        return Ok(result);
+        // "sub" is the user id from the checked token; [Authorize] guarantees it is there.
+        var studentUserId = long.Parse(User.FindFirst("sub")!.Value);
+
+        try
+        {
+            var result = await _attendanceService.RegisterAsync(studentUserId, sessionId, position, failure);
+            return Ok(result);
+        }
+        catch (AttemptConflictException)
+        {
+            return Conflict();
+        }
     }
 
     // GET api/sessions/{sessionId}/register   (tutor views the register)
