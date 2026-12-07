@@ -30,7 +30,7 @@ public class AttendanceService : IAttendanceService
         throw new NotImplementedException();
     }
 
-    public Task<RegistrationResult> RegisterAsync(long studentUserId, long sessionId, Coordinates position)
+    public Task<RegistrationResult> RegisterAsync(long studentUserId, long sessionId, Coordinates? position)
     {
         // TODO (Noel): see the Register Attendance sequence diagram. Two attempts maximum.
         throw new NotImplementedException();
