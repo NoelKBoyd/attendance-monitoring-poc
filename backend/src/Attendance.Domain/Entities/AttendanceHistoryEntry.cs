@@ -1,3 +1,4 @@
+using Attendance.Domain.Common;
 using Attendance.Domain.Enums;
 
 namespace Attendance.Domain.Entities;
@@ -25,7 +26,7 @@ public class AttendanceHistoryEntry
             RecordId = recordId,
             ChangeType = ChangeType.Creation,
             NewStatus = newStatus,
-            ChangedAt = at,
+            ChangedAt = UtcGuard.EnsureUtc(at, nameof(at)),
             ChangedByUserId = byUserId
         };
     }
@@ -42,7 +43,7 @@ public class AttendanceHistoryEntry
             Reason = reason,
             Explanation = explanation,
             ChangedByUserId = byUserId,
-            ChangedAt = at
+            ChangedAt = UtcGuard.EnsureUtc(at, nameof(at))
         };
     }
 
@@ -54,7 +55,7 @@ public class AttendanceHistoryEntry
             ChangeType = ChangeType.AutoAbsence,
             PreviousStatus = previousStatus,
             NewStatus = AttendanceStatus.Absent,
-            ChangedAt = at
+            ChangedAt = UtcGuard.EnsureUtc(at, nameof(at))
         };
     }
 }

@@ -1,3 +1,4 @@
+using Attendance.Domain.Common;
 using Attendance.Domain.Enums;
 
 namespace Attendance.Domain.Entities;
@@ -20,6 +21,8 @@ public class TeachingSession
 
     public TeachingSession(long occurrenceId, long roomId, SessionType sessionType, DateTime startsAt, DateTime endsAt)
     {
+        UtcGuard.EnsureUtc(startsAt, nameof(startsAt));
+        UtcGuard.EnsureUtc(endsAt, nameof(endsAt));
         if (endsAt <= startsAt)
         {
             throw new ArgumentException("Session end time must be after start time.", nameof(endsAt));
@@ -33,6 +36,7 @@ public class TeachingSession
 
     public SessionState StateAt(DateTime now)
     {
+        UtcGuard.EnsureUtc(now, nameof(now)); // comparing a local time with UTC times would give the wrong state silently
         if (FinalisedAt != null)
         {
             return SessionState.Finalised;
@@ -52,6 +56,7 @@ public class TeachingSession
 
     public void MarkFinalised(DateTime at)
     {
+        UtcGuard.EnsureUtc(at, nameof(at));
         if (FinalisedAt != null)
         {
             throw new InvalidOperationException("Session is already finalised.");
