@@ -16,7 +16,6 @@ public class LocationVerificationService : ILocationVerificationService
 
     public VerificationResult Verify(Coordinates position, Room room)
     {
-        // TODO (Noel)
-        throw new NotImplementedException();
+        return _strategy.Check(position, room);
     }
 }

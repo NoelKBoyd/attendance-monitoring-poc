@@ -34,6 +34,13 @@ public class TeachingSession
         EndsAt = endsAt;
     }
 
+    // Takes the Room itself, so session.Room is set without a database (used by the tests).
+    public TeachingSession(long occurrenceId, Room room, SessionType sessionType, DateTime startsAt, DateTime endsAt)
+        : this(occurrenceId, (room ?? throw new ArgumentNullException(nameof(room))).RoomId, sessionType, startsAt, endsAt)
+    {
+        Room = room;
+    }
+
     public SessionState StateAt(DateTime now)
     {
         UtcGuard.EnsureUtc(now, nameof(now)); // comparing a local time with UTC times would give the wrong state silently

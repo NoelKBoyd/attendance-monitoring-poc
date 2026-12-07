@@ -2,6 +2,8 @@ using Attendance.Api.Contracts;
 using Attendance.Application.Dtos;
 using Attendance.Application.Interfaces;
 using Attendance.Domain.Entities;
+using Attendance.Domain.Enums;
+using Attendance.Domain.ValueObjects;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Attendance.Api.Controllers;
@@ -19,10 +21,31 @@ public class AttendanceController : ControllerBase
 
     // POST api/sessions/{sessionId}/attendance   (student registers)
     [HttpPost("sessions/{sessionId:long}/attendance")]
-    public Task<ActionResult<RegistrationResult>> Register(long sessionId, RegisterAttendanceRequest request)
+    public async Task<ActionResult<RegistrationResult>> Register(long sessionId, RegisterAttendanceRequest request)
     {
-        // TODO (Noel): student id from the token, never the request body
-        throw new NotImplementedException();
+        bool hasCoordinates = request.Latitude.HasValue && request.Longitude.HasValue;
+        bool hasError = request.LocationError.HasValue;
+
+        if (hasCoordinates == hasError)
+        {
+            return BadRequest("Either coordinates or location error must be provided, but not both.");
+        }
+
+        VerificationOutcome? failure = request.LocationError switch
+        {
+            LocationError.Timeout or LocationError.PositionUnavailable => VerificationOutcome.PositionUnavailable,
+            LocationError.PermissionDenied => VerificationOutcome.PermissionDenied,
+            null => null,
+            _ => throw new ArgumentOutOfRangeException(nameof(request.LocationError), request.LocationError, null)
+        };
+
+        Coordinates? position = hasCoordinates
+            ? new Coordinates(request.Latitude.Value, request.Longitude.Value)
+            : null;
+
+        var studentUserId = 1L; // TODO: from token
+        var result = await _attendanceService.RegisterAsync(studentUserId, sessionId, position, failure);
+        return Ok(result);
     }
 
     // GET api/sessions/{sessionId}/register   (tutor views the register)

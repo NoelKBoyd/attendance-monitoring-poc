@@ -1,5 +1,6 @@
 using Attendance.Application.Interfaces;
 using Attendance.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace Attendance.Infrastructure.Persistence;
 
@@ -12,16 +13,45 @@ public class AttendanceRepository : IAttendanceRepository
         _db = db;
     }
 
-    // TODO (Noel): every method body below
-    public AttendanceRecord? GetById(long recordId) => throw new NotImplementedException();
-    public AttendanceRecord? GetByStudentAndSession(long studentUserId, long sessionId) => throw new NotImplementedException();
-    public IReadOnlyList<AttendanceRecord> GetByStudentAndOccurrence(long studentUserId, long occurrenceId) => throw new NotImplementedException();
-    public IReadOnlyList<AttendanceRecord> GetNotRecordedForSession(long sessionId) => throw new NotImplementedException();
-    public IReadOnlyList<long> GetEnrolledStudentIds(long occurrenceId) => throw new NotImplementedException();
-    public void AddRecords(IReadOnlyList<AttendanceRecord> records) => throw new NotImplementedException();
-    public IReadOnlyList<RegistrationAttempt> GetAttempts(long recordId) => throw new NotImplementedException();
-    public void AddAttempt(RegistrationAttempt attempt) => throw new NotImplementedException();
-    public IReadOnlyList<AttendanceHistoryEntry> GetHistory(long recordId) => throw new NotImplementedException();
-    public void AddHistory(AttendanceHistoryEntry entry) => throw new NotImplementedException();
-    public Task SaveChangesAsync() => throw new NotImplementedException();
+    // TODO (Noel): remaining method bodies below
+    public AttendanceRecord? GetById(long recordId)
+    {
+        throw new NotImplementedException();
+    }
+    public AttendanceRecord? GetByStudentAndSession(long studentUserId, long sessionId)
+    {
+        return _db.AttendanceRecords
+            .Include(r => r.Session)
+            .ThenInclude(s => s.Room)
+            .FirstOrDefault(r => r.StudentUserId == studentUserId && r.SessionId == sessionId);
+    }
+    public IReadOnlyList<AttendanceRecord> GetByStudentAndOccurrence(long studentUserId, long occurrenceId)
+    {
+        throw new NotImplementedException();
+    }
+    public IReadOnlyList<AttendanceRecord> GetNotRecordedForSession(long sessionId)
+    {
+        throw new NotImplementedException();
+    }
+    public IReadOnlyList<long> GetEnrolledStudentIds(long occurrenceId)
+    {
+        throw new NotImplementedException();
+    }
+    public void AddRecords(IReadOnlyList<AttendanceRecord> records)
+    {
+        throw new NotImplementedException();
+    }
+    public IReadOnlyList<RegistrationAttempt> GetAttempts(long recordId)
+    {
+        return _db.RegistrationAttempts.Where(a => a.RecordId == recordId).ToList();
+    }
+
+    public void AddAttempt(RegistrationAttempt attempt) => _db.RegistrationAttempts.Add(attempt);
+
+    public IReadOnlyList<AttendanceHistoryEntry> GetHistory(long recordId)
+    {
+        return _db.AttendanceHistory.Where(h => h.RecordId == recordId).OrderBy(h => h.ChangedAt).ToList();
+    }
+    public void AddHistory(AttendanceHistoryEntry entry) => _db.AttendanceHistory.Add(entry);
+    public Task SaveChangesAsync() => _db.SaveChangesAsync();
 }

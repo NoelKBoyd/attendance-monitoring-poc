@@ -22,5 +22,6 @@ public class RegistrationAttemptConfiguration : IEntityTypeConfiguration<Registr
 
         builder.HasOne<AttendanceRecord>().WithMany().HasForeignKey(a => a.RecordId);
         builder.HasOne<LookupRow<VerificationOutcome>>().WithMany().HasForeignKey(x => x.Outcome);
+        builder.HasIndex(a => new { a.RecordId, a.AttemptNo }).IsUnique();
     }
 }
