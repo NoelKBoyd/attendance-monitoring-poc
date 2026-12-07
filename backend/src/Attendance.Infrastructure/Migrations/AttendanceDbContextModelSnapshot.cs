@@ -56,6 +56,32 @@ namespace Attendance.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("app_user", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            UserId = 1L,
+                            CreatedAt = new DateTime(2026, 9, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayName = "Alice Student",
+                            PasswordHash = "AQAAAAIAAYagAAAAEK/JrPqr12FFtDHxQ2mdkTU//jbxvl78oseBGD5FG7gQGI/R7jcr9Te3kSWLXLxbzg==",
+                            UniversityId = "S1000001"
+                        },
+                        new
+                        {
+                            UserId = 2L,
+                            CreatedAt = new DateTime(2026, 9, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayName = "Ben Student",
+                            PasswordHash = "AQAAAAIAAYagAAAAEK/JrPqr12FFtDHxQ2mdkTU//jbxvl78oseBGD5FG7gQGI/R7jcr9Te3kSWLXLxbzg==",
+                            UniversityId = "S1000002"
+                        },
+                        new
+                        {
+                            UserId = 3L,
+                            CreatedAt = new DateTime(2026, 9, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayName = "Taylor Tutor",
+                            PasswordHash = "AQAAAAIAAYagAAAAEK/JrPqr12FFtDHxQ2mdkTU//jbxvl78oseBGD5FG7gQGI/R7jcr9Te3kSWLXLxbzg==",
+                            UniversityId = "T2000001"
+                        });
                 });
 
             modelBuilder.Entity("Attendance.Domain.Entities.AttendanceHistoryEntry", b =>
@@ -114,6 +140,26 @@ namespace Attendance.Infrastructure.Migrations
                     b.HasIndex("RecordId");
 
                     b.ToTable("attendance_history", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            HistoryId = 1001L,
+                            ChangeType = 1L,
+                            ChangedAt = new DateTime(2026, 12, 1, 9, 0, 0, 0, DateTimeKind.Utc),
+                            ChangedByUserId = 1L,
+                            NewStatus = 1L,
+                            RecordId = 1001L
+                        },
+                        new
+                        {
+                            HistoryId = 1002L,
+                            ChangeType = 3L,
+                            ChangedAt = new DateTime(2026, 12, 1, 11, 0, 0, 0, DateTimeKind.Utc),
+                            NewStatus = 2L,
+                            PreviousStatus = 6L,
+                            RecordId = 1002L
+                        });
                 });
 
             modelBuilder.Entity("Attendance.Domain.Entities.AttendanceRecord", b =>
@@ -160,6 +206,48 @@ namespace Attendance.Infrastructure.Migrations
                     b.HasIndex("StudentUserId");
 
                     b.ToTable("attendance_record", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            RecordId = 1001L,
+                            CreatedAt = new DateTime(2026, 12, 1, 9, 0, 0, 0, DateTimeKind.Utc),
+                            SessionId = 1L,
+                            Source = 1L,
+                            Status = 1L,
+                            StudentUserId = 1L,
+                            UpdatedAt = new DateTime(2026, 12, 1, 9, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RecordId = 1002L,
+                            CreatedAt = new DateTime(2026, 12, 1, 9, 0, 0, 0, DateTimeKind.Utc),
+                            SessionId = 1L,
+                            Source = 3L,
+                            Status = 2L,
+                            StudentUserId = 2L,
+                            UpdatedAt = new DateTime(2026, 12, 1, 11, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RecordId = 1003L,
+                            CreatedAt = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            SessionId = 2L,
+                            Source = 3L,
+                            Status = 6L,
+                            StudentUserId = 1L,
+                            UpdatedAt = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RecordId = 1004L,
+                            CreatedAt = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            SessionId = 2L,
+                            Source = 3L,
+                            Status = 6L,
+                            StudentUserId = 2L,
+                            UpdatedAt = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc)
+                        });
                 });
 
             modelBuilder.Entity("Attendance.Domain.Entities.Module", b =>
@@ -187,6 +275,14 @@ namespace Attendance.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("module", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            ModuleId = 1L,
+                            Code = "DEMO101",
+                            Title = "Demonstration Module"
+                        });
                 });
 
             modelBuilder.Entity("Attendance.Domain.Entities.ModuleOccurrence", b =>
@@ -216,6 +312,15 @@ namespace Attendance.Infrastructure.Migrations
                     b.HasIndex("ModuleId");
 
                     b.ToTable("module_occurrence", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            OccurrenceId = 1L,
+                            AcademicYear = "2026/27",
+                            ModuleId = 1L,
+                            Semester = (short)1
+                        });
                 });
 
             modelBuilder.Entity("Attendance.Domain.Entities.RegistrationAttempt", b =>
@@ -276,6 +381,18 @@ namespace Attendance.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("role", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            RoleId = 1L,
+                            Name = "Student"
+                        },
+                        new
+                        {
+                            RoleId = 2L,
+                            Name = "Tutor"
+                        });
                 });
 
             modelBuilder.Entity("Attendance.Domain.Entities.Room", b =>
@@ -310,6 +427,16 @@ namespace Attendance.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("room", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            RoomId = 1L,
+                            Latitude = 53.3790m,
+                            Longitude = -1.4660m,
+                            Name = "Demo Room 1",
+                            RadiusMetres = 50
+                        });
                 });
 
             modelBuilder.Entity("Attendance.Domain.Entities.TeachingSession", b =>
@@ -358,6 +485,38 @@ namespace Attendance.Infrastructure.Migrations
                     b.HasIndex("SessionType");
 
                     b.ToTable("teaching_session", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            SessionId = 1L,
+                            EndsAt = new DateTime(2026, 12, 1, 11, 0, 0, 0, DateTimeKind.Utc),
+                            FinalisedAt = new DateTime(2026, 12, 1, 11, 0, 0, 0, DateTimeKind.Utc),
+                            OccurrenceId = 1L,
+                            OpenedAt = new DateTime(2026, 12, 1, 9, 0, 0, 0, DateTimeKind.Utc),
+                            RoomId = 1L,
+                            SessionType = 3L,
+                            StartsAt = new DateTime(2026, 12, 1, 9, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            SessionId = 2L,
+                            EndsAt = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            OccurrenceId = 1L,
+                            OpenedAt = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            RoomId = 1L,
+                            SessionType = 1L,
+                            StartsAt = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            SessionId = 3L,
+                            EndsAt = new DateTime(2027, 1, 12, 11, 0, 0, 0, DateTimeKind.Utc),
+                            OccurrenceId = 1L,
+                            RoomId = 1L,
+                            SessionType = 2L,
+                            StartsAt = new DateTime(2027, 1, 12, 9, 0, 0, 0, DateTimeKind.Utc)
+                        });
                 });
 
             modelBuilder.Entity("Attendance.Infrastructure.Persistence.Rows.Enrolment", b =>
@@ -375,6 +534,18 @@ namespace Attendance.Infrastructure.Migrations
                     b.HasIndex("OccurrenceId");
 
                     b.ToTable("enrolment", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            StudentUserId = 1L,
+                            OccurrenceId = 1L
+                        },
+                        new
+                        {
+                            StudentUserId = 2L,
+                            OccurrenceId = 1L
+                        });
                 });
 
             modelBuilder.Entity("Attendance.Infrastructure.Persistence.Rows.LookupRow<Attendance.Domain.Enums.AttendanceSource>", b =>
@@ -648,6 +819,23 @@ namespace Attendance.Infrastructure.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("session_tutor", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            SessionId = 1L,
+                            UserId = 3L
+                        },
+                        new
+                        {
+                            SessionId = 2L,
+                            UserId = 3L
+                        },
+                        new
+                        {
+                            SessionId = 3L,
+                            UserId = 3L
+                        });
                 });
 
             modelBuilder.Entity("user_role", b =>
@@ -663,6 +851,23 @@ namespace Attendance.Infrastructure.Migrations
                     b.HasIndex("user_id");
 
                     b.ToTable("user_role");
+
+                    b.HasData(
+                        new
+                        {
+                            role_id = 1L,
+                            user_id = 1L
+                        },
+                        new
+                        {
+                            role_id = 1L,
+                            user_id = 2L
+                        },
+                        new
+                        {
+                            role_id = 2L,
+                            user_id = 3L
+                        });
                 });
 
             modelBuilder.Entity("Attendance.Domain.Entities.AttendanceHistoryEntry", b =>

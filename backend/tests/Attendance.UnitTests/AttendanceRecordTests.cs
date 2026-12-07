@@ -31,6 +31,17 @@ public class AttendanceRecordTests
         Assert.Equal(At, record.UpdatedAt);
     }
 
+    [Fact]
+    public void Constructor_UnspecifiedTime_Throws()
+    {
+        // Arrange: same clock time as At, but with no Kind, which the database would reject
+        var unspecified = new DateTime(2026, 12, 6, 10, 0, 0, DateTimeKind.Unspecified);
+
+        // Act / Assert
+        var ex = Assert.Throws<ArgumentException>(() => new AttendanceRecord(StudentId, SessionId, unspecified));
+        Assert.Equal("createdAt", ex.ParamName);
+    }
+
     // ---------- ApplyRegistration (BR17) ----------
 
     [Fact]
@@ -119,6 +130,21 @@ public class AttendanceRecordTests
         Assert.Throws<ArgumentException>(() =>
             record.ApplyOverride(AttendanceStatus.NotRecorded, CorrectionReason.RegistrationError, null, TutorId, EvenLater));
         Assert.Equal(AttendanceStatus.Present, record.Status);
+    }
+
+    [Fact]
+    public void ApplyOverride_ToSameStatus_ThrowsAndLeavesRecordUnchanged()
+    {
+        // Arrange: the record is already Present
+        var record = NewRecord();
+        record.ApplyRegistration(VerificationOutcome.InsideRadius, Later);
+
+        // Act / Assert: Present to Present is not a correction
+        Assert.Throws<InvalidOperationException>(() =>
+            record.ApplyOverride(AttendanceStatus.Present, CorrectionReason.RegistrationError, null, TutorId, EvenLater));
+        Assert.Equal(AttendanceStatus.Present, record.Status);
+        Assert.Equal(AttendanceSource.StudentRegistration, record.Source);
+        Assert.Equal(Later, record.UpdatedAt);
     }
 
     [Theory]
