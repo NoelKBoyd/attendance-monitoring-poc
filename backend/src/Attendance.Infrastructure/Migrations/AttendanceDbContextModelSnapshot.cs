@@ -356,7 +356,8 @@ namespace Attendance.Infrastructure.Migrations
 
                     b.HasIndex("Outcome");
 
-                    b.HasIndex("RecordId");
+                    b.HasIndex("RecordId", "AttemptNo")
+                        .IsUnique();
 
                     b.ToTable("registration_attempt", (string)null);
                 });
