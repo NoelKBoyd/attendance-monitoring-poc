@@ -39,8 +39,8 @@ public class AttendanceController : ControllerBase
             _ => throw new ArgumentOutOfRangeException(nameof(request.LocationError), request.LocationError, null)
         };
 
-        Coordinates? position = hasCoordinates
-            ? new Coordinates(request.Latitude.Value, request.Longitude.Value)
+        Coordinates? position = request is { Latitude: decimal lat, Longitude: decimal lon }
+            ? new Coordinates(lat, lon)
             : null;
 
         var studentUserId = 1L; // TODO: from token

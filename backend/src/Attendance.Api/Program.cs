@@ -1,6 +1,7 @@
 using Attendance.Application.Interfaces;
 using Attendance.Application.Services;
 using Attendance.Application.Verification;
+using Attendance.Api.ErrorHandling;
 using Attendance.Infrastructure;
 using System.Text.Json.Serialization;
 
@@ -28,7 +29,13 @@ builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 builder.Services.AddOpenApi();
 
+// Exceptions to status codes: a unique-index clash becomes 409, anything else stays 500.
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<UniqueViolationExceptionHandler>();
+
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
