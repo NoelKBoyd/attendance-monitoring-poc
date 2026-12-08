@@ -30,6 +30,8 @@ backend/                     ASP.NET Core (.NET 10) solution, Attendance.slnx
     Attendance.UnitTests       xUnit tests for domain rules and services (with fakes, no database)
     Attendance.ApiTests        API test project
 frontend/                    React 19 + TypeScript + Vite single-page app
+  tests/                     Playwright + axe accessibility checks (WCAG 2.2 AA)
+tests/performance/           k6 load test for the 9 AM peak, its seed data and saved results
 docker-compose.yml           Local PostgreSQL 17
 ```
 
@@ -208,6 +210,66 @@ npm run lint      # oxlint
 npm run build     # type check (tsc) and production build into frontend/dist
 npm run preview   # serve the production build locally
 ```
+
+### Accessibility (axe through Playwright)
+
+Checks all seven screens against WCAG 2.2 Level AA on a phone (Pixel 7) and a desktop. First time only, from `frontend/`:
+
+```bash
+npx playwright install chromium
+```
+
+Then, with the API and `npm run dev` both running against the demo database:
+
+```bash
+npm run test:a11y   # expect 6 passed (3 tests x 2 devices)
+```
+
+A failure lists each violation's rule id, the element and a help link. Automated checks find only part of the WCAG problems, so the manual checks (keyboard only, screen reader, zoom, colour) are still needed.
+
+### Load test (k6, NFR02)
+
+500 students sign in, register and view their attendance, 100 at a time, with no pauses. Pass mark: 95% of requests under 2 seconds. It uses its own database, `attendance_perf`, so the demo data stays clean.
+
+Install k6 once: `winget install k6 --source winget`.
+
+Create and migrate the perf database once (PowerShell):
+
+```powershell
+docker compose exec db psql -U attendance -c "create database attendance_perf"
+cd backend/src/Attendance.Infrastructure
+$env:ConnectionStrings__Attendance = "Host=localhost;Port=5432;Database=attendance_perf;Username=attendance;Password=attendance_dev"
+dotnet ef database update --startup-project ../Attendance.Api
+```
+
+Start the API in Release mode against it, with logging turned down:
+
+```powershell
+cd backend/src/Attendance.Api
+$env:ConnectionStrings__Attendance = "Host=localhost;Port=5432;Database=attendance_perf;Username=attendance;Password=attendance_dev"
+$env:Logging__LogLevel__Default = "Warning"
+dotnet run -c Release --launch-profile http
+```
+
+In a second window, from the repository root, reseed and run. Reseed before **every** run: each student can register only once.
+
+```powershell
+Get-Content tests/performance/seed-perf.sql | docker compose exec -T db psql -U attendance -d attendance_perf
+k6 run --summary-export tests/performance/results/run1.json tests/performance/register-peak.js > tests/performance/results/run1.txt
+```
+
+The seed file deletes and recreates the `P%` load-test students. That breaks the append-only rule on purpose: it is throwaway data in its own database.
+
+Results on 8 Dec 2026 (one laptop running both API and k6; 1,500 requests per run, 0 failed, 2,000 of 2,000 checks passed in every run):
+
+| Run | p(95) overall | Sign in | Register | Module attendance |
+|---|---|---|---|---|
+| Warm-up (cold API) | 600 ms | 611 ms | 580 ms | 334 ms |
+| Run 1 | 408 ms | 443 ms | 359 ms | 333 ms |
+| Run 2 | 364 ms | 405 ms | 325 ms | 242 ms |
+| Run 3 | 434 ms | 480 ms | 373 ms | 271 ms |
+
+The full k6 output for each run is in [tests/performance/results/](tests/performance/results/).
 
 ## Configuration
 
