@@ -18,7 +18,25 @@ public class AttendanceRepository : IAttendanceRepository
     // TODO (Noel): remaining method bodies below
     public AttendanceRecord? GetById(long recordId)
     {
-        throw new NotImplementedException();
+        // No Include: the override only needs record.SessionId, which is a plain column.
+        return _db.AttendanceRecords.FirstOrDefault(r => r.RecordId == recordId);
+    }
+    public TeachingSession? GetSession(long sessionId)
+    {
+        return _db.TeachingSessions
+            .Include(s => s.Room)
+            .Include(s => s.Occurrence)
+            .ThenInclude(o => o.Module)
+            .FirstOrDefault(s => s.SessionId == sessionId);
+    }
+    public IReadOnlyList<AttendanceRecord> GetForSession(long sessionId)
+    {
+        // Alphabetical, so a tutor can find a name quickly.
+        return _db.AttendanceRecords
+            .Include(r => r.Student)
+            .Where(r => r.SessionId == sessionId)
+            .OrderBy(r => r.Student.DisplayName)
+            .ToList();
     }
     public AttendanceRecord? GetByStudentAndSession(long studentUserId, long sessionId)
     {
@@ -57,7 +75,12 @@ public class AttendanceRepository : IAttendanceRepository
 
     public IReadOnlyList<AttendanceHistoryEntry> GetHistory(long recordId)
     {
-        return _db.AttendanceHistory.Where(h => h.RecordId == recordId).OrderBy(h => h.ChangedAt).ToList();
+        // ChangedBy stays null for automatic absence (no user made the change).
+        return _db.AttendanceHistory
+            .Include(h => h.ChangedBy)
+            .Where(h => h.RecordId == recordId)
+            .OrderBy(h => h.ChangedAt)
+            .ToList();
     }
     public void AddHistory(AttendanceHistoryEntry entry) => _db.AttendanceHistory.Add(entry);
     public async Task SaveChangesAsync()

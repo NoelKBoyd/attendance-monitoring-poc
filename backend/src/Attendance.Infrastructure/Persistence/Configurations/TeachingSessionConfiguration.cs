@@ -21,7 +21,7 @@ public class TeachingSessionConfiguration : IEntityTypeConfiguration<TeachingSes
         builder.Property(s => s.OpenedAt).HasColumnName("opened_at");
         builder.Property(s => s.FinalisedAt).HasColumnName("finalised_at");
 
-        builder.HasOne<ModuleOccurrence>().WithMany().HasForeignKey(s => s.OccurrenceId);
+        builder.HasOne(s => s.Occurrence).WithMany().HasForeignKey(s => s.OccurrenceId);
         builder.HasOne(s => s.Room).WithMany().HasForeignKey(s => s.RoomId);
         builder.HasOne<LookupRow<SessionType>>().WithMany().HasForeignKey(x => x.SessionType);
     }

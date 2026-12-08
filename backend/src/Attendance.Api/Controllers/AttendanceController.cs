@@ -2,7 +2,6 @@ using Attendance.Api.Contracts;
 using Attendance.Application.Dtos;
 using Attendance.Application.Exceptions;
 using Attendance.Application.Interfaces;
-using Attendance.Domain.Entities;
 using Attendance.Domain.Enums;
 using Attendance.Domain.ValueObjects;
 using Microsoft.AspNetCore.Authorization;
@@ -60,27 +59,80 @@ public class AttendanceController : ControllerBase
         }
     }
 
+    // GET api/me/sessions   (tutor's sessions, so a register can be picked)
+    [HttpGet("me/sessions")]
+    [Authorize(Roles = "Tutor")]
+    public async Task<ActionResult<IReadOnlyList<TutorSessionDto>>> GetMySessions()
+    {
+        var tutorUserId = long.Parse(User.FindFirst("sub")!.Value);
+        return Ok(await _attendanceService.GetTutorSessionsAsync(tutorUserId));
+    }
+
     // GET api/sessions/{sessionId}/register   (tutor views the register)
     [HttpGet("sessions/{sessionId:long}/register")]
-    public Task<ActionResult<SessionRegisterDto>> GetSessionRegister(long sessionId)
+    [Authorize(Roles = "Tutor")]
+    public async Task<ActionResult<SessionRegisterDto>> GetSessionRegister(long sessionId)
     {
-        // TODO (Noel)
-        throw new NotImplementedException();
+        var tutorUserId = long.Parse(User.FindFirst("sub")!.Value);
+
+        try
+        {
+            return Ok(await _attendanceService.GetSessionRegisterAsync(sessionId, tutorUserId));
+        }
+        catch (SessionMissingException)
+        {
+            return NotFound();
+        }
+        catch (NotSessionTutorException)
+        {
+            return Forbid(); // 403: signed in, but not this session's tutor (Table 11)
+        }
     }
 
     // PUT api/attendance/{recordId}/status   (tutor override, returns 204 No Content)
     [HttpPut("attendance/{recordId:long}/status")]
-    public Task<ActionResult> ChangeStatus(long recordId, ChangeStatusRequest request)
+    [Authorize(Roles = "Tutor")]
+    public async Task<ActionResult> ChangeStatus(long recordId, ChangeStatusRequest request)
     {
-        // TODO (Noel)
-        throw new NotImplementedException();
+        var tutorUserId = long.Parse(User.FindFirst("sub")!.Value);
+
+        try
+        {
+            await _attendanceService.OverrideStatusAsync(recordId, tutorUserId, request.NewStatus, request.Reason, request.Explanation);
+            return NoContent();
+        }
+        catch (RecordMissingException)
+        {
+            return NotFound();
+        }
+        catch (NotSessionTutorException)
+        {
+            return Forbid();
+        }
+        catch (InvalidChangeException ex)
+        {
+            return BadRequest(ex.Message);
+        }
     }
 
     // GET api/attendance/{recordId}/history   (correction history, US027)
     [HttpGet("attendance/{recordId:long}/history")]
-    public Task<ActionResult<IReadOnlyList<AttendanceHistoryEntry>>> GetHistory(long recordId)
+    [Authorize(Roles = "Tutor")]
+    public async Task<ActionResult<IReadOnlyList<HistoryEntryDto>>> GetHistory(long recordId)
     {
-        // TODO (Noel)
-        throw new NotImplementedException();
+        var tutorUserId = long.Parse(User.FindFirst("sub")!.Value);
+
+        try
+        {
+            return Ok(await _attendanceService.GetHistoryAsync(recordId, tutorUserId));
+        }
+        catch (RecordMissingException)
+        {
+            return NotFound();
+        }
+        catch (NotSessionTutorException)
+        {
+            return Forbid();
+        }
     }
 }

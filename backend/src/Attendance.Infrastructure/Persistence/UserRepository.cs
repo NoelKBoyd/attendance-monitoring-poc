@@ -26,7 +26,20 @@ public class UserRepository : IUserRepository
 
     }
     public bool IsEnrolled(long userId, long occurrenceId) => throw new NotImplementedException();
-    public bool IsSessionTutor(long userId, long sessionId) => throw new NotImplementedException();
+    // Any becomes EXISTS in SQL, so no rows are loaded.
+    public bool IsSessionTutor(long userId, long sessionId) =>
+        _db.SessionTutors.Any(t => t.UserId == userId && t.SessionId == sessionId);
+
+    public IReadOnlyList<TeachingSession> GetTutoredSessions(long userId)
+    {
+        return _db.TeachingSessions
+            .Include(s => s.Room)
+            .Include(s => s.Occurrence)
+            .ThenInclude(o => o.Module)
+            .Where(s => _db.SessionTutors.Any(t => t.UserId == userId && t.SessionId == s.SessionId))
+            .OrderByDescending(s => s.StartsAt)
+            .ToList();
+    }
 
     public IReadOnlyList<ModuleOccurrence> GetEnrolledOccurrences(long userId)
     {
