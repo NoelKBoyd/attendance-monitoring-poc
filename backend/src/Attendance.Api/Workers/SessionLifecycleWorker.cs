@@ -27,7 +27,16 @@ public class SessionLifecycleWorker : BackgroundService
         using var timer = new PeriodicTimer(Interval);
         do
         {
-            await RunOnceAsync();
+            // An exception that escapes ExecuteAsync stops the whole API (.NET's default),
+            // so a database outage during the find queries is logged and retried on the next tick.
+            try
+            {
+                await RunOnceAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Session lifecycle run failed; retrying in {Interval}", Interval);
+            }
         }
         while (await timer.WaitForNextTickAsync(stoppingToken));
     }
