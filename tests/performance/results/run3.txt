@@ -1,0 +1,79 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: tests/performance/register-peak.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 100 max VUs, 5m30s max duration (incl. graceful stop):
+              * nine_am_peak: 500 iterations shared among 100 VUs (maxDuration: 5m0s, gracefulStop: 30s)
+
+
+running (0m01.0s), 100/100 VUs, 95 complete and 0 interrupted iterations
+nine_am_peak   [  19% ] 100 VUs  0m01.0s/5m0s  095/500 shared iters
+
+running (0m02.1s), 100/100 VUs, 229 complete and 0 interrupted iterations
+nine_am_peak   [  46% ] 100 VUs  0m02.1s/5m0s  229/500 shared iters
+
+running (0m03.0s), 086/100 VUs, 414 complete and 0 interrupted iterations
+nine_am_peak   [  83% ] 100 VUs  0m03.0s/5m0s  414/500 shared iters
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration
+    ✓ 'p(95)<2000' p(95)=433.57ms
+
+      {name:login}
+      ✓ 'p(95)<2000' p(95)=480.36ms
+
+      {name:module attendance}
+      ✓ 'p(95)<2000' p(95)=270.76ms
+
+      {name:register}
+      ✓ 'p(95)<2000' p(95)=372.67ms
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 2000    624.140558/s
+    checks_succeeded...: 100.00% 2000 out of 2000
+    checks_failed......: 0.00%   0 out of 2000
+
+    ✓ login 200
+    ✓ register 200
+    ✓ register succeeded
+    ✓ module attendance 200
+
+    HTTP
+    http_req_duration..............: avg=178.65ms min=1.19ms   med=184ms    max=527.46ms p(90)=363.49ms p(95)=433.57ms
+      { expected_response:true }...: avg=178.65ms min=1.19ms   med=184ms    max=527.46ms p(90)=363.49ms p(95)=433.57ms
+      { name:login }...............: avg=282.26ms min=101.55ms med=270.75ms max=527.46ms p(90)=441.5ms  p(95)=480.36ms
+      { name:module attendance }...: avg=76.53ms  min=1.19ms   med=38.97ms  max=341.81ms p(90)=230.33ms p(95)=270.76ms
+      { name:register }............: avg=177.16ms min=5.13ms   med=201.8ms  max=484.85ms p(90)=313.06ms p(95)=372.67ms
+    http_req_failed................: 0.00%  0 out of 1500
+    http_reqs......................: 1500   468.105419/s
+
+    EXECUTION
+    iteration_duration.............: avg=623.62ms min=211.1ms  med=559.15ms max=1.53s    p(90)=930.64ms p(95)=1.47s   
+    iterations.....................: 500    156.03514/s
+    vus............................: 86     min=86        max=100
+    vus_max........................: 100    min=100       max=100
+
+    NETWORK
+    data_received..................: 592 kB 185 kB/s
+    data_sent......................: 569 kB 178 kB/s
+
+
+
+
+running (0m03.2s), 000/100 VUs, 500 complete and 0 interrupted iterations
+nine_am_peak ✓ [ 100% ] 100 VUs  0m03.2s/5m0s  500/500 shared iters
