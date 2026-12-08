@@ -16,6 +16,9 @@ public class AttendanceHistoryEntry
     public long? ChangedByUserId { get; private set; }
     public DateTime ChangedAt { get; private set; }
 
+    // Navigation for the correction history screen ("changed by" name). Null for automatic absence.
+    public AppUser? ChangedBy { get; private set; }
+
     private AttendanceHistoryEntry() { } // for Entity Framework Core and the factories
 
     // Factory Method pattern

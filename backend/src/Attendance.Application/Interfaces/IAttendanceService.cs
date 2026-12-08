@@ -11,4 +11,6 @@ public interface IAttendanceService
     Task OverrideStatusAsync(long recordId, long actingUserId, AttendanceStatus newStatus, CorrectionReason reason, string? explanation);
     Task FinaliseSessionAsync(long sessionId);
     Task<SessionRegisterDto> GetSessionRegisterAsync(long sessionId, long tutorUserId);
+    Task<IReadOnlyList<HistoryEntryDto>> GetHistoryAsync(long recordId, long tutorUserId);
+    Task<IReadOnlyList<TutorSessionDto>> GetTutorSessionsAsync(long tutorUserId);
 }

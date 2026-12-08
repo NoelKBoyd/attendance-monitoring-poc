@@ -23,7 +23,7 @@ public class AttendanceHistoryEntryConfiguration : IEntityTypeConfiguration<Atte
         builder.Property(h => h.ChangedAt).HasColumnName("changed_at");
 
         builder.HasOne<AttendanceRecord>().WithMany().HasForeignKey(h => h.RecordId);
-        builder.HasOne<AppUser>().WithMany().HasForeignKey(h => h.ChangedByUserId);
+        builder.HasOne(h => h.ChangedBy).WithMany().HasForeignKey(h => h.ChangedByUserId);
         builder.HasOne<LookupRow<ChangeType>>().WithMany().HasForeignKey(x => x.ChangeType);
         builder.HasOne<LookupRow<AttendanceStatus>>().WithMany().HasForeignKey(x => x.PreviousStatus);
         builder.HasOne<LookupRow<AttendanceStatus>>().WithMany().HasForeignKey(x => x.NewStatus);

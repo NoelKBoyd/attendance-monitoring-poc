@@ -16,6 +16,9 @@ public class AttendanceRecord
     // Navigation used by the Register Attendance sequence diagram (record.Session)
     public TeachingSession Session { get; private set; } = null!;
 
+    // Navigation for the session register (student name and university id)
+    public AppUser Student { get; private set; } = null!;
+
     private AttendanceRecord() { } // for Entity Framework Core
 
     public AttendanceRecord(long studentUserId, long sessionId, DateTime createdAt)

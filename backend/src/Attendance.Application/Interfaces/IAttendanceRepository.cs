@@ -6,6 +6,8 @@ namespace Attendance.Application.Interfaces;
 public interface IAttendanceRepository
 {
     AttendanceRecord? GetById(long recordId);
+    TeachingSession? GetSession(long sessionId);
+    IReadOnlyList<AttendanceRecord> GetForSession(long sessionId);
     AttendanceRecord? GetByStudentAndSession(long studentUserId, long sessionId);
     IReadOnlyList<AttendanceRecord> GetByStudentAndOccurrence(long studentUserId, long occurrenceId);
     IReadOnlyList<AttendanceRecord> GetNotRecordedForSession(long sessionId);

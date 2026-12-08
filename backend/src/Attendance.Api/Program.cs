@@ -43,7 +43,6 @@ builder.Services.AddAuthorization();
 
 // TODO (Noel): register SessionLifecycleWorker once ExecuteAsync is written:
 // builder.Services.AddHostedService<SessionLifecycleWorker>();
-// TODO (Noel): authentication (token) and the SessionOwnershipHandler
 
 // Enums travel as names ("OutsideRadius"), not numbers, in both requests and responses.
 builder.Services.AddControllers()

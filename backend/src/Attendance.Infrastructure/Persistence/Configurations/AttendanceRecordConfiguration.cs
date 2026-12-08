@@ -21,7 +21,7 @@ public class AttendanceRecordConfiguration : IEntityTypeConfiguration<Attendance
         builder.Property(r => r.UpdatedAt).HasColumnName("updated_at");
 
         builder.HasOne(r => r.Session).WithMany().HasForeignKey(r => r.SessionId);
-        builder.HasOne<AppUser>().WithMany().HasForeignKey(r => r.StudentUserId);
+        builder.HasOne(r => r.Student).WithMany().HasForeignKey(r => r.StudentUserId);
         builder.HasOne<LookupRow<AttendanceSource>>().WithMany().HasForeignKey(x => x.Source);
         builder.HasOne<LookupRow<AttendanceStatus>>().WithMany().HasForeignKey(x => x.Status);
     }

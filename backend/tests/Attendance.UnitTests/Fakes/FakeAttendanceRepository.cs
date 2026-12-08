@@ -32,7 +32,10 @@ public class FakeAttendanceRepository : IAttendanceRepository
         return Task.CompletedTask;
     }
 
-    public AttendanceRecord? GetById(long recordId) => throw new NotImplementedException();
+    public AttendanceRecord? GetById(long recordId) =>
+        Record is not null && Record.RecordId == recordId ? Record : null;
+    public TeachingSession? GetSession(long sessionId) => throw new NotImplementedException();
+    public IReadOnlyList<AttendanceRecord> GetForSession(long sessionId) => throw new NotImplementedException();
     public IReadOnlyList<AttendanceRecord> GetByStudentAndOccurrence(long studentUserId, long occurrenceId) => throw new NotImplementedException();
     public IReadOnlyList<AttendanceRecord> GetNotRecordedForSession(long sessionId) => throw new NotImplementedException();
     public IReadOnlyList<long> GetEnrolledStudentIds(long occurrenceId) => throw new NotImplementedException();

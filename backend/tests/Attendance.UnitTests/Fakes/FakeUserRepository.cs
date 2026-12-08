@@ -16,7 +16,11 @@ public class FakeUserRepository : IUserRepository
     public IReadOnlyList<Role> GetRoles(long userId) => Roles;
 
     public bool IsEnrolled(long userId, long occurrenceId) => throw new NotImplementedException();
-    public bool IsSessionTutor(long userId, long sessionId) => throw new NotImplementedException();
+
+    // Tests set this to say whether the acting user tutors the session.
+    public bool TutorsSession { get; set; }
+    public bool IsSessionTutor(long userId, long sessionId) => TutorsSession;
+    public IReadOnlyList<TeachingSession> GetTutoredSessions(long userId) => throw new NotImplementedException();
 
     // Tests fill this to stand in for the student's enrolments.
     public List<ModuleOccurrence> EnrolledOccurrences { get; } = new();

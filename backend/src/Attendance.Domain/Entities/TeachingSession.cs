@@ -17,6 +17,9 @@ public class TeachingSession
     // Navigation used by the Register Attendance sequence diagram (session.Room)
     public Room Room { get; private set; } = null!;
 
+    // Navigation for the register header (module code and title)
+    public ModuleOccurrence Occurrence { get; private set; } = null!;
+
     private TeachingSession() { } // for Entity Framework Core
 
     public TeachingSession(long occurrenceId, long roomId, SessionType sessionType, DateTime startsAt, DateTime endsAt)

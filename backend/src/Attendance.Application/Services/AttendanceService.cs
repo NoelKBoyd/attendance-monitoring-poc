@@ -1,4 +1,5 @@
 using Attendance.Application.Dtos;
+using Attendance.Application.Exceptions;
 using Attendance.Application.Interfaces;
 using Attendance.Domain.Entities;
 using Attendance.Domain.Enums;
@@ -96,10 +97,34 @@ public class AttendanceService : IAttendanceService
         return RegistrationResult.Checked(outcome, MaxAttempts - attemptNo);
     }
 
-    public Task OverrideStatusAsync(long recordId, long actingUserId, AttendanceStatus newStatus, CorrectionReason reason, string? explanation)
+    // Tutor Override sequence diagram. Order: look up, then ownership, then rules, so a tutor
+    // from another class learns nothing about the record.
+    public async Task OverrideStatusAsync(long recordId, long actingUserId, AttendanceStatus newStatus, CorrectionReason reason, string? explanation)
     {
-        // TODO (Noel): see the Tutor Override sequence diagram. The tutor ownership check sits here.
-        throw new NotImplementedException();
+        var record = _attendanceRepository.GetById(recordId) ?? throw new RecordMissingException(recordId);
+
+        // BR08: only a tutor of this session may change its records.
+        if (!_userRepository.IsSessionTutor(actingUserId, record.SessionId))
+        {
+            throw new NotSessionTutorException(actingUserId, record.SessionId);
+        }
+
+        var now = _clock.UtcNow;
+
+        // BR18 and BR21 live in ApplyOverride; the service only translates the domain's exceptions.
+        AttendanceHistoryEntry entry;
+        try
+        {
+            entry = record.ApplyOverride(newStatus, reason, explanation, actingUserId, now);
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            throw new InvalidChangeException(ex.Message, ex);
+        }
+
+        // Status change and history row are saved together or not at all (ADR-009).
+        _attendanceRepository.AddHistory(entry);
+        await _attendanceRepository.SaveChangesAsync();
     }
 
     public Task FinaliseSessionAsync(long sessionId)
@@ -108,9 +133,79 @@ public class AttendanceService : IAttendanceService
         throw new NotImplementedException();
     }
 
+    // Session lookup comes first: a session with no records yet still has a register to show.
     public Task<SessionRegisterDto> GetSessionRegisterAsync(long sessionId, long tutorUserId)
     {
-        // TODO (Noel)
-        throw new NotImplementedException();
+        var session = _attendanceRepository.GetSession(sessionId) ?? throw new SessionMissingException(sessionId);
+
+        if (!_userRepository.IsSessionTutor(tutorUserId, sessionId))
+        {
+            throw new NotSessionTutorException(tutorUserId, sessionId);
+        }
+
+        var rows = _attendanceRepository.GetForSession(sessionId)
+            .Select(r => new RegisterRowDto(
+                r.RecordId,
+                r.Student.DisplayName,
+                r.Student.UniversityId,
+                r.Status,
+                r.Source,
+                r.UpdatedAt))
+            .ToList();
+
+        var module = session.Occurrence.Module;
+        var dto = new SessionRegisterDto(
+            session.SessionId,
+            module.Code,
+            module.Title,
+            session.SessionType,
+            session.StartsAt,
+            session.EndsAt,
+            session.Room.Name,
+            session.StateAt(_clock.UtcNow), // FinalisationPending, never Finalised, before the worker runs
+            rows);
+
+        return Task.FromResult(dto);
+    }
+
+    // Correction history (US027), same ownership rule as the override.
+    public Task<IReadOnlyList<HistoryEntryDto>> GetHistoryAsync(long recordId, long tutorUserId)
+    {
+        var record = _attendanceRepository.GetById(recordId) ?? throw new RecordMissingException(recordId);
+
+        if (!_userRepository.IsSessionTutor(tutorUserId, record.SessionId))
+        {
+            throw new NotSessionTutorException(tutorUserId, record.SessionId);
+        }
+
+        IReadOnlyList<HistoryEntryDto> history = _attendanceRepository.GetHistory(recordId)
+            .Select(h => new HistoryEntryDto(
+                h.ChangeType,
+                h.PreviousStatus,
+                h.NewStatus,
+                h.Reason,
+                h.Explanation,
+                h.ChangedBy?.DisplayName ?? "System",
+                h.ChangedAt))
+            .ToList();
+
+        return Task.FromResult(history);
+    }
+
+    public Task<IReadOnlyList<TutorSessionDto>> GetTutorSessionsAsync(long tutorUserId)
+    {
+        var now = _clock.UtcNow; // read once, so every row is judged at the same moment
+
+        IReadOnlyList<TutorSessionDto> sessions = _userRepository.GetTutoredSessions(tutorUserId)
+            .Select(s => new TutorSessionDto(
+                s.SessionId,
+                s.Occurrence.Module.Code,
+                s.SessionType,
+                s.StartsAt,
+                s.Room.Name,
+                s.StateAt(now)))
+            .ToList();
+
+        return Task.FromResult(sessions);
     }
 }
