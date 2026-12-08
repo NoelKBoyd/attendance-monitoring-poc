@@ -20,6 +20,9 @@ public class AttendanceRecordConfiguration : IEntityTypeConfiguration<Attendance
         builder.Property(r => r.CreatedAt).HasColumnName("created_at");
         builder.Property(r => r.UpdatedAt).HasColumnName("updated_at");
 
+        // One record per student per session. Also stops a repeated session open creating duplicates.
+        builder.HasIndex(r => new { r.StudentUserId, r.SessionId }).IsUnique();
+
         builder.HasOne(r => r.Session).WithMany().HasForeignKey(r => r.SessionId);
         builder.HasOne(r => r.Student).WithMany().HasForeignKey(r => r.StudentUserId);
         builder.HasOne<LookupRow<AttendanceSource>>().WithMany().HasForeignKey(x => x.Source);
