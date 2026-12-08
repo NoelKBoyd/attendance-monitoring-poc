@@ -203,7 +203,8 @@ namespace Attendance.Infrastructure.Migrations
 
                     b.HasIndex("Status");
 
-                    b.HasIndex("StudentUserId");
+                    b.HasIndex("StudentUserId", "SessionId")
+                        .IsUnique();
 
                     b.ToTable("attendance_record", (string)null);
 
@@ -879,7 +880,7 @@ namespace Attendance.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Attendance.Domain.Entities.AppUser", null)
+                    b.HasOne("Attendance.Domain.Entities.AppUser", "ChangedBy")
                         .WithMany()
                         .HasForeignKey("ChangedByUserId")
                         .OnDelete(DeleteBehavior.Restrict);
@@ -905,6 +906,8 @@ namespace Attendance.Infrastructure.Migrations
                         .HasForeignKey("RecordId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("ChangedBy");
                 });
 
             modelBuilder.Entity("Attendance.Domain.Entities.AttendanceRecord", b =>
@@ -927,13 +930,15 @@ namespace Attendance.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Attendance.Domain.Entities.AppUser", null)
+                    b.HasOne("Attendance.Domain.Entities.AppUser", "Student")
                         .WithMany()
                         .HasForeignKey("StudentUserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Session");
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("Attendance.Domain.Entities.ModuleOccurrence", b =>
@@ -964,7 +969,7 @@ namespace Attendance.Infrastructure.Migrations
 
             modelBuilder.Entity("Attendance.Domain.Entities.TeachingSession", b =>
                 {
-                    b.HasOne("Attendance.Domain.Entities.ModuleOccurrence", null)
+                    b.HasOne("Attendance.Domain.Entities.ModuleOccurrence", "Occurrence")
                         .WithMany()
                         .HasForeignKey("OccurrenceId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -981,6 +986,8 @@ namespace Attendance.Infrastructure.Migrations
                         .HasForeignKey("SessionType")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Occurrence");
 
                     b.Navigation("Room");
                 });

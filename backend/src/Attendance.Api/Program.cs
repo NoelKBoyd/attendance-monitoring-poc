@@ -1,6 +1,7 @@
 using Attendance.Application.Interfaces;
 using Attendance.Application.Services;
 using Attendance.Application.Verification;
+using Attendance.Api.Workers;
 using Attendance.Infrastructure;
 using System.Text.Json.Serialization;
 using System.Text;
@@ -41,8 +42,8 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
-// TODO (Noel): register SessionLifecycleWorker once ExecuteAsync is written:
-// builder.Services.AddHostedService<SessionLifecycleWorker>();
+// Opens and finalises sessions on a timer (Automatic Absence sequence diagram, ADR-008)
+builder.Services.AddHostedService<SessionLifecycleWorker>();
 
 // Enums travel as names ("OutsideRadius"), not numbers, in both requests and responses.
 builder.Services.AddControllers()

@@ -32,13 +32,22 @@ public class FakeAttendanceRepository : IAttendanceRepository
         return Task.CompletedTask;
     }
 
+    // For OpenSessionAsync and FinaliseSessionAsync: tests set Session, NotRecorded and EnrolledStudentIds.
+    public TeachingSession? Session { get; set; }
+    public List<AttendanceRecord> NotRecorded { get; } = new();
+    public List<long> EnrolledStudentIds { get; } = new();
+    public List<AttendanceRecord> AddedRecords { get; } = new();
+
+    public TeachingSession? GetSession(long sessionId) => Session;
+    public IReadOnlyList<AttendanceRecord> GetNotRecordedForSession(long sessionId) => NotRecorded;
+    public IReadOnlyList<long> GetEnrolledStudentIds(long occurrenceId) => EnrolledStudentIds;
+    public void AddRecords(IReadOnlyList<AttendanceRecord> records) => AddedRecords.AddRange(records);
+    public IReadOnlyList<long> GetSessionIdsToOpen(DateTime openBy) => throw new NotImplementedException();
+    public IReadOnlyList<long> GetSessionIdsToFinalise(DateTime now) => throw new NotImplementedException();
+
     public AttendanceRecord? GetById(long recordId) =>
         Record is not null && Record.RecordId == recordId ? Record : null;
-    public TeachingSession? GetSession(long sessionId) => throw new NotImplementedException();
     public IReadOnlyList<AttendanceRecord> GetForSession(long sessionId) => throw new NotImplementedException();
     public IReadOnlyList<AttendanceRecord> GetByStudentAndOccurrence(long studentUserId, long occurrenceId) => throw new NotImplementedException();
-    public IReadOnlyList<AttendanceRecord> GetNotRecordedForSession(long sessionId) => throw new NotImplementedException();
-    public IReadOnlyList<long> GetEnrolledStudentIds(long occurrenceId) => throw new NotImplementedException();
-    public void AddRecords(IReadOnlyList<AttendanceRecord> records) => throw new NotImplementedException();
     public IReadOnlyList<AttendanceHistoryEntry> GetHistory(long recordId) => throw new NotImplementedException();
 }

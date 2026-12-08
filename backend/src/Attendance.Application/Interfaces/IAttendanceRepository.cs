@@ -17,5 +17,8 @@ public interface IAttendanceRepository
     void AddAttempt(RegistrationAttempt attempt);
     IReadOnlyList<AttendanceHistoryEntry> GetHistory(long recordId);
     void AddHistory(AttendanceHistoryEntry entry);
+    // For SessionLifecycleWorker: which sessions need opening or finalising now
+    IReadOnlyList<long> GetSessionIdsToOpen(DateTime openBy);
+    IReadOnlyList<long> GetSessionIdsToFinalise(DateTime now);
     Task SaveChangesAsync();
 }

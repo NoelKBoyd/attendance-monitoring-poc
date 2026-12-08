@@ -64,6 +64,16 @@ public class TeachingSession
 
     public bool IsOpenForRegistration(DateTime now) => StateAt(now) == SessionState.InProgress;
 
+    public void MarkOpened(DateTime at)
+    {
+        UtcGuard.EnsureUtc(at, nameof(at));
+        if (OpenedAt != null)
+        {
+            throw new InvalidOperationException("Session is already open.");
+        }
+        OpenedAt = at;
+    }
+
     public void MarkFinalised(DateTime at)
     {
         UtcGuard.EnsureUtc(at, nameof(at));
