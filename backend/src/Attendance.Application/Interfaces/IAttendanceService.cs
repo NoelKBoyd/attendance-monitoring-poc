@@ -13,4 +13,5 @@ public interface IAttendanceService
     Task<SessionRegisterDto> GetSessionRegisterAsync(long sessionId, long tutorUserId);
     Task<IReadOnlyList<HistoryEntryDto>> GetHistoryAsync(long recordId, long tutorUserId);
     Task<IReadOnlyList<TutorSessionDto>> GetTutorSessionsAsync(long tutorUserId);
+    Task<IReadOnlyList<OpenSessionDto>> GetOpenSessionsAsync(long studentUserId);
 }

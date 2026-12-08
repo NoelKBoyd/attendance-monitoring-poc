@@ -61,6 +61,19 @@ public class AttendanceRepository : IAttendanceRepository
             .Where(r => r.SessionId == sessionId && r.Status == AttendanceStatus.NotRecorded)
             .ToList();
     }
+    // Same window as StateAt's InProgress: started, not yet ended.
+    public IReadOnlyList<AttendanceRecord> GetInProgressForStudent(long studentUserId, DateTime now)
+    {
+        return _db.AttendanceRecords
+            .Include(r => r.Session)
+            .ThenInclude(s => s.Room)
+            .Include(r => r.Session)
+            .ThenInclude(s => s.Occurrence)
+            .ThenInclude(o => o.Module)
+            .Where(r => r.StudentUserId == studentUserId && r.Session.StartsAt <= now && r.Session.EndsAt > now)
+            .OrderBy(r => r.Session.StartsAt)
+            .ToList();
+    }
     public IReadOnlyList<long> GetEnrolledStudentIds(long occurrenceId)
     {
         return _db.Enrolments

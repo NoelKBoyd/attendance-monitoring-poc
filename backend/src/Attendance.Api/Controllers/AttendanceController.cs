@@ -59,6 +59,15 @@ public class AttendanceController : ControllerBase
         }
     }
 
+    // GET api/me/open-sessions   (student's sessions in progress, for the Register Attendance screen)
+    [HttpGet("me/open-sessions")]
+    [Authorize(Roles = "Student")]
+    public async Task<ActionResult<IReadOnlyList<OpenSessionDto>>> GetMyOpenSessions()
+    {
+        var studentUserId = long.Parse(User.FindFirst("sub")!.Value);
+        return Ok(await _attendanceService.GetOpenSessionsAsync(studentUserId));
+    }
+
     // GET api/me/sessions   (tutor's sessions, so a register can be picked)
     [HttpGet("me/sessions")]
     [Authorize(Roles = "Tutor")]

@@ -11,6 +11,8 @@ public interface IAttendanceRepository
     AttendanceRecord? GetByStudentAndSession(long studentUserId, long sessionId);
     IReadOnlyList<AttendanceRecord> GetByStudentAndOccurrence(long studentUserId, long occurrenceId);
     IReadOnlyList<AttendanceRecord> GetNotRecordedForSession(long sessionId);
+    // The student's records for sessions in progress at "now" (Register Attendance screen)
+    IReadOnlyList<AttendanceRecord> GetInProgressForStudent(long studentUserId, DateTime now);
     IReadOnlyList<long> GetEnrolledStudentIds(long occurrenceId);
     void AddRecords(IReadOnlyList<AttendanceRecord> records);
     IReadOnlyList<RegistrationAttempt> GetAttempts(long recordId);
