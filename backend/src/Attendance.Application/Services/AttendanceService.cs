@@ -229,6 +229,24 @@ public class AttendanceService : IAttendanceService
         return Task.FromResult(history);
     }
 
+    // Register Attendance screen: which session the student can register for now.
+    public Task<IReadOnlyList<OpenSessionDto>> GetOpenSessionsAsync(long studentUserId)
+    {
+        IReadOnlyList<OpenSessionDto> sessions = _attendanceRepository.GetInProgressForStudent(studentUserId, _clock.UtcNow)
+            .Select(r => new OpenSessionDto(
+                r.SessionId,
+                r.Session.Occurrence.Module.Code,
+                r.Session.Occurrence.Module.Title,
+                r.Session.SessionType,
+                r.Session.StartsAt,
+                r.Session.EndsAt,
+                r.Session.Room.Name,
+                r.Status))
+            .ToList();
+
+        return Task.FromResult(sessions);
+    }
+
     public Task<IReadOnlyList<TutorSessionDto>> GetTutorSessionsAsync(long tutorUserId)
     {
         var now = _clock.UtcNow; // read once, so every row is judged at the same moment

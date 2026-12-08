@@ -50,4 +50,5 @@ public class FakeAttendanceRepository : IAttendanceRepository
     public IReadOnlyList<AttendanceRecord> GetForSession(long sessionId) => throw new NotImplementedException();
     public IReadOnlyList<AttendanceRecord> GetByStudentAndOccurrence(long studentUserId, long occurrenceId) => throw new NotImplementedException();
     public IReadOnlyList<AttendanceHistoryEntry> GetHistory(long recordId) => throw new NotImplementedException();
+    public IReadOnlyList<AttendanceRecord> GetInProgressForStudent(long studentUserId, DateTime now) => throw new NotImplementedException();
 }
