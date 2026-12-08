@@ -26,10 +26,28 @@ public class AttendanceService : IAttendanceService
         _clock = clock;
     }
 
-    public Task OpenSessionAsync(long sessionId)
+    // Automatic Absence sequence diagram, opening half (ADR-008): one Not Recorded record per enrolled student.
+    // No history rows here: Not Recorded is a temporary non-event (BR18), so the first row is the first real outcome.
+    public async Task OpenSessionAsync(long sessionId)
     {
-        // TODO (Noel): see the Automatic Absence sequence diagram
-        throw new NotImplementedException();
+        var session = _attendanceRepository.GetSession(sessionId) ?? throw new SessionMissingException(sessionId);
+
+        // Opening twice must be harmless: the worker can run again before a save lands.
+        if (session.OpenedAt != null)
+        {
+            return;
+        }
+
+        var now = _clock.UtcNow;
+        var records = _attendanceRepository.GetEnrolledStudentIds(session.OccurrenceId)
+            .Select(studentId => new AttendanceRecord(studentId, sessionId, now)) // BR16: starts NotRecorded
+            .ToList();
+
+        _attendanceRepository.AddRecords(records);
+        session.MarkOpened(now);
+
+        // Records and the OpenedAt stamp commit together, so a crash leaves the session unopened for the next run.
+        await _attendanceRepository.SaveChangesAsync();
     }
 
     private const short MaxAttempts = 2;
@@ -127,10 +145,29 @@ public class AttendanceService : IAttendanceService
         await _attendanceRepository.SaveChangesAsync();
     }
 
-    public Task FinaliseSessionAsync(long sessionId)
+    // Automatic Absence sequence diagram (UC006, US022): every Not Recorded entry becomes Absent (BR17, NFR08).
+    public async Task FinaliseSessionAsync(long sessionId)
     {
-        // TODO (Noel): see the Automatic Absence sequence diagram
-        throw new NotImplementedException();
+        // Fetched directly, so a session with nothing Not Recorded is still finalised.
+        var session = _attendanceRepository.GetSession(sessionId) ?? throw new SessionMissingException(sessionId);
+
+        if (session.FinalisedAt != null)
+        {
+            return;
+        }
+
+        var now = _clock.UtcNow;
+        foreach (var record in _attendanceRepository.GetNotRecordedForSession(sessionId))
+        {
+            var entry = record.FinaliseAsAbsent(now);
+            _attendanceRepository.AddHistory(entry);
+        }
+
+        // Outside the loop, so it runs even when nothing was Not Recorded (diagram note 2).
+        session.MarkFinalised(now);
+
+        // One save: the whole register finalises or none of it does (ADR-009).
+        await _attendanceRepository.SaveChangesAsync();
     }
 
     // Session lookup comes first: a session with no records yet still has a register to show.

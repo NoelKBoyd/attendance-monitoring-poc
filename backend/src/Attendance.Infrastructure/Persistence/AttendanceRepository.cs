@@ -1,6 +1,7 @@
 using Attendance.Application.Exceptions;
 using Attendance.Application.Interfaces;
 using Attendance.Domain.Entities;
+using Attendance.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -56,15 +57,36 @@ public class AttendanceRepository : IAttendanceRepository
     }
     public IReadOnlyList<AttendanceRecord> GetNotRecordedForSession(long sessionId)
     {
-        throw new NotImplementedException();
+        return _db.AttendanceRecords
+            .Where(r => r.SessionId == sessionId && r.Status == AttendanceStatus.NotRecorded)
+            .ToList();
     }
     public IReadOnlyList<long> GetEnrolledStudentIds(long occurrenceId)
     {
-        throw new NotImplementedException();
+        return _db.Enrolments
+            .Where(e => e.OccurrenceId == occurrenceId)
+            .Select(e => e.StudentUserId)
+            .ToList();
     }
-    public void AddRecords(IReadOnlyList<AttendanceRecord> records)
+    public void AddRecords(IReadOnlyList<AttendanceRecord> records) => _db.AttendanceRecords.AddRange(records);
+
+    // Ids only: the worker just needs to know which sessions to hand to the service.
+    public IReadOnlyList<long> GetSessionIdsToOpen(DateTime openBy)
     {
-        throw new NotImplementedException();
+        return _db.TeachingSessions
+            .Where(s => s.OpenedAt == null && s.StartsAt <= openBy)
+            .OrderBy(s => s.StartsAt)
+            .Select(s => s.SessionId)
+            .ToList();
+    }
+    // EndsAt <= now matches StateAt: at exactly EndsAt the session is FinalisationPending.
+    public IReadOnlyList<long> GetSessionIdsToFinalise(DateTime now)
+    {
+        return _db.TeachingSessions
+            .Where(s => s.OpenedAt != null && s.FinalisedAt == null && s.EndsAt <= now)
+            .OrderBy(s => s.EndsAt)
+            .Select(s => s.SessionId)
+            .ToList();
     }
     public IReadOnlyList<RegistrationAttempt> GetAttempts(long recordId)
     {
